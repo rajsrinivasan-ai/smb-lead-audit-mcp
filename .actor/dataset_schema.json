@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "business_name_guess",
+          "scores.overall_priority_tier",
+          "scores.ai_voice_fit_score",
+          "scores.automation_gap_score",
+          "scores.primary_recommended_offer",
+          "conversion.has_online_booking",
+          "conversion.has_chat_widget",
+          "contacts.emails",
+          "contacts.phones"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "business_name_guess": { "label": "Business", "format": "text" },
+          "scores.overall_priority_tier": { "label": "Priority Tier", "format": "text" },
+          "scores.ai_voice_fit_score": { "label": "AI Voice Fit", "format": "number" },
+          "scores.automation_gap_score": { "label": "Automation Gap", "format": "number" },
+          "scores.primary_recommended_offer": { "label": "Recommended Offer", "format": "text" },
+          "conversion.has_online_booking": { "label": "Online Booking", "format": "boolean" },
+          "conversion.has_chat_widget": { "label": "Chat Widget", "format": "boolean" },
+          "contacts.emails": { "label": "Emails", "format": "array" },
+          "contacts.phones": { "label": "Phones", "format": "array" }
+        }
+      }
+    }
+  }
+}

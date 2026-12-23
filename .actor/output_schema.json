@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SMB Lead & Website Gap Audit Output",
+  "description": "Deterministic local SMB website gap audits, public contact extracts, and agency pitch briefs stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Audited SMB Leads",
+      "description": "Ranked SMB lead qualification audits with AI Voice Fit scores, Automation Gap scores, verified gaps, and public contacts.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
