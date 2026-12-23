@@ -1,0 +1,74 @@
+{
+  "title": "SMB Lead & Website Gap Audit MCP & Batch Analyzer Input",
+  "description": "Qualify local SMB websites (HVAC, dental, plumbing, roofing, medspa, legal, home services) for AI voice receptionist, chat/SMS, and online booking gaps. For live AI agent integrations (Claude, Cursor, n8n), connect directly to the Standby MCP endpoint at /mcp.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Operation Mode",
+      "type": "string",
+      "description": "Choose which deterministic SMB website audit operation to execute.",
+      "editor": "select",
+      "default": "batch_audit",
+      "enum": [
+        "batch_audit",
+        "audit_website",
+        "extract_contacts",
+        "pitch_brief"
+      ],
+      "enumTitles": [
+        "Batch Audit Prospect Websites (Concurrent Lead Qualification)",
+        "Audit Single / Sequential SMB Website(s)",
+        "Extract Public Business Contacts & Social Profiles",
+        "Generate Agency Discovery & Outreach Pitch Brief"
+      ]
+    },
+    "urls": {
+      "title": "SMB Prospect Website URLs",
+      "type": "array",
+      "description": "One or more local SMB website URLs to inspect (e.g., https://acmehvac.com, https://brightsmiledental.com, https://apexroofing.co). Replace the example URLs below with your prospect list from Google Maps, Apollo, or Clay. Batch mode supports lists of any size and bills strictly per successfully audited website.",
+      "editor": "stringList",
+      "default": [
+        "https://example.com",
+        "https://example.org"
+      ],
+      "prefill": [
+        "https://example.com",
+        "https://example.org"
+      ]
+    },
+    "industry": {
+      "title": "Target Industry / Vertical (Optional)",
+      "type": "string",
+      "description": "Optional SMB vertical hint used to tailor AI Voice Fit scoring and outreach hooks (e.g., hvac, dental, plumbing, roofing, medspa, legal, home_services, auto_repair).",
+      "editor": "textfield",
+      "prefill": "hvac"
+    },
+    "business_name": {
+      "title": "Business Name Override (Optional)",
+      "type": "string",
+      "description": "Optional business name override when auditing or generating a pitch brief for a single website URL.",
+      "editor": "textfield"
+    },
+    "inspect_contact_page": {
+      "title": "Inspect Contact Page",
+      "type": "boolean",
+      "description": "When enabled, also follows and inspects the site's /contact (or equivalent) page to uncover emails, phones, forms, and booking/chat widgets not shown on the homepage.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "max_concurrency": {
+      "title": "Max Concurrent Website Fetches (batch_audit mode)",
+      "type": "integer",
+      "description": "Maximum number of SMB websites inspected concurrently in batch_audit mode (1-25).",
+      "editor": "number",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 25
+    }
+  },
+  "required": [
+    "mode",
+    "urls"
+  ]
+}

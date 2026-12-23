@@ -1,0 +1,17 @@
+{
+  "smb-audit": {
+    "eventTitle": "Audit Local SMB Website for AI & Conversion Gaps",
+    "eventDescription": "Full deterministic website gap audit for one local SMB: public contacts, online booking & chat widget detection, tech/SEO signals, verified GapEvidence, 0-100 AI Voice Fit & Automation Gap scores, and factual outreach hooks.",
+    "eventPriceUsd": 0.015
+  },
+  "contact-extract": {
+    "eventTitle": "Extract Public SMB Contacts & Social Profiles",
+    "eventDescription": "Lightweight deterministic extraction of publicly listed emails, phone numbers, clickable tel: links, contact forms, contact page URL, and social links from homepage and optional contact page.",
+    "eventPriceUsd": 0.008
+  },
+  "pitch-brief": {
+    "eventTitle": "Generate Agency Outreach Pitch Brief",
+    "eventDescription": "Structured B2B discovery & outreach brief grounded strictly in verified website audit gaps: priority tier, recommended agency package, cold email subjects, Loom talking points, and outreach openers.",
+    "eventPriceUsd": 0.02
+  }
+}

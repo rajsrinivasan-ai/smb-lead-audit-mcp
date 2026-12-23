@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rajsrinivasan-ai/smb-lead-audit-mcp",
+  "title": "SMB Lead & Website Gap Audit MCP Server",
+  "description": "Deterministic local SMB website gap audit, online booking & chat widget detection, public contact extraction, 0-100 AI Voice Fit scoring, and B2B agency pitch briefs grounded in live inspected HTML.",
+  "websiteUrl": "https://apify.com/raj_smb/smb-lead-audit-mcp",
+  "repository": {
+    "url": "https://github.com/rajsrinivasan-ai/smb-lead-audit-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://raj-smb--smb-lead-audit-mcp.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token in format: Bearer apify_api_...",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

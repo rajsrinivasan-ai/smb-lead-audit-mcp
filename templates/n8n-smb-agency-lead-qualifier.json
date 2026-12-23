@@ -1,0 +1,276 @@
+{
+  "name": "SMB Agency Lead Qualifier & Hot Prospects Digest (Resend)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "b2c3d4e5-0001-4000-8000-000000000001",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2c3d4e5-0002-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Paste local SMB prospect website URLs scraped from Google Maps, Apollo, or Clay.\n// Supported industry hints: hvac, dental, plumbing, roofing, medspa, legal, home_services, auto_repair.\nconst config = {\n  industry: \"hvac\",\n  inspect_contact_page: true,\n  max_concurrency: 8,\n  urls: [\n    \"https://example.com\",\n    \"https://example.org\"\n  ]\n};\n\nreturn [{ json: config }];"
+      },
+      "id": "b2c3d4e5-0003-4000-8000-000000000003",
+      "name": "Prospect URLs Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/raj_smb~smb-lead-audit-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'batch_audit', urls: $json.urls, industry: $json.industry, inspect_contact_page: $json.inspect_contact_page, max_concurrency: $json.max_concurrency }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "b2c3d4e5-0004-4000-8000-000000000004",
+      "name": "Run SMB Lead Audit Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ai-voice-fit-score",
+              "leftValue": "={{ Number($json.scores?.ai_voice_fit_score ?? 0) }}",
+              "rightValue": 65,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-0005-4000-8000-000000000005",
+      "name": "Filter Hot AI Voice Prospects",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all().map((item) => item.json);\nif (items.length === 0) {\n  return [];\n}\n\nitems.sort((a, b) => (b.scores?.ai_voice_fit_score ?? 0) - (a.scores?.ai_voice_fit_score ?? 0));\n\nconst escapeHtml = (val) => String(val ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst rows = items.map((lead) => {\n  const name = lead.business_name_guess || lead.domain || 'Unknown Business';\n  const voiceScore = lead.scores?.ai_voice_fit_score ?? 0;\n  const gapScore = lead.scores?.automation_gap_score ?? 0;\n  const tier = String(lead.scores?.overall_priority_tier || 'warm').toUpperCase();\n  const offer = lead.scores?.primary_recommended_offer || 'AI Voice Receptionist + Missed-Call Text-Back';\n  const phones = (lead.contacts?.phones || []).slice(0, 2).join(', ') || 'None detected';\n  const emails = (lead.contacts?.emails || []).slice(0, 2).join(', ') || 'None detected';\n  const gaps = (lead.detected_gaps || []).slice(0, 3).map((g) => `<li><strong>${escapeHtml(g.title)}</strong>: ${escapeHtml(g.evidence)}</li>`).join('');\n  const hook = (lead.factual_outreach_hooks || [])[0] || '';\n  const badgeColor = tier === 'HOT' ? '#dc2626' : '#d97706';\n\n  return `\n    <tr>\n      <td style=\"padding:10px;border:1px solid #e5e7eb;vertical-align:top;\">\n        <strong>${escapeHtml(name)}</strong><br/>\n        <a href=\"${escapeHtml(lead.normalized_url || '#')}\" style=\"color:#2563eb;font-size:12px;\">${escapeHtml(lead.domain)}</a><br/>\n        <span style=\"display:inline-block;margin-top:4px;padding:2px 6px;border-radius:4px;background:${badgeColor};color:#ffffff;font-size:11px;font-weight:600;\">${escapeHtml(tier)}</span>\n      </td>\n      <td style=\"padding:10px;border:1px solid #e5e7eb;vertical-align:top;text-align:center;\">\n        <div style=\"font-size:18px;font-weight:700;color:#111827;\">${voiceScore}/100</div>\n        <div style=\"font-size:11px;color:#6b7280;\">Gap: ${gapScore}/100</div>\n      </td>\n      <td style=\"padding:10px;border:1px solid #e5e7eb;vertical-align:top;font-size:12px;\">\n        <div><strong>Offer:</strong> ${escapeHtml(offer)}</div>\n        <div style=\"margin-top:4px;\"><strong>Phone:</strong> ${escapeHtml(phones)}</div>\n        <div><strong>Email:</strong> ${escapeHtml(emails)}</div>\n      </td>\n      <td style=\"padding:10px;border:1px solid #e5e7eb;vertical-align:top;font-size:12px;\">\n        <ul style=\"margin:0 0 6px 16px;padding:0;\">${gaps}</ul>\n        ${hook ? `<div style=\"color:#374151;font-style:italic;\">Opener: \"${escapeHtml(hook)}\"</div>` : ''}\n      </td>\n    </tr>`;\n}).join('');\n\nconst html = `\n<div style=\"font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:920px;margin:0 auto;color:#111827;\">\n  <h2 style=\"margin-bottom:4px;\">Hot AI Voice &amp; Automation Prospects (${items.length} Qualified)</h2>\n  <p style=\"margin-top:0;color:#4b5563;font-size:14px;\">\n    Filtered deterministically by <strong>SMB Lead &amp; Website Gap Audit</strong> (<code>ai_voice_fit_score &gt;= 65</code>). Every gap and outreach hook below is backed by live HTML evidence.\n  </p>\n  <table style=\"width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;\">\n    <thead>\n      <tr style=\"background:#f3f4f6;text-align:left;\">\n        <th style=\"padding:10px;border:1px solid #e5e7eb;\">Business</th>\n        <th style=\"padding:10px;border:1px solid #e5e7eb;text-align:center;\">AI Voice Fit</th>\n        <th style=\"padding:10px;border:1px solid #e5e7eb;\">Recommended Offer &amp; Contacts</th>\n        <th style=\"padding:10px;border:1px solid #e5e7eb;\">Verified Website Gaps &amp; Outreach Hook</th>\n      </tr>\n    </thead>\n    <tbody>${rows}</tbody>\n  </table>\n  <p style=\"margin-top:16px;font-size:11px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:10px;\">\n    Generated via Apify Actor raj_smb/smb-lead-audit-mcp. Fair billing: failed or unreachable prospect URLs were never charged.\n  </p>\n</div>`;\n\nreturn [{\n  json: {\n    hot_count: items.length,\n    subject: `[Agency Lead Digest] ${items.length} Hot AI Voice Prospects (Score >= 65)`,\n    html\n  }\n}];"
+      },
+      "id": "b2c3d4e5-0006-4000-8000-000000000006",
+      "name": "Format Hot Agency Prospects Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RESEND_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: $env.DIGEST_FROM_EMAIL || 'Agency Lead Radar <leads@yourdomain.com>', to: [$env.DIGEST_TO_EMAIL || 'founder@youragency.com'], subject: $json.subject, html: $json.html }) }}",
+        "options": {}
+      },
+      "id": "b2c3d4e5-0007-4000-8000-000000000007",
+      "name": "Send Hot Prospects Digest (Resend)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SMB Agency Lead Qualifier & Hot Prospects Digest\n\n**Built for AI Voice, Receptionist & Automation Agencies:**\n1. Trigger on a weekly schedule or click **Test Workflow** via Manual Trigger.\n2. Calls **SMB Lead & Website Gap Audit** (`raj_smb/smb-lead-audit-mcp`) on Apify in concurrent `batch_audit` mode.\n3. Deterministically inspects every prospect website for missing online booking, missing chat/SMS, after-hours call leakage, tracking pixels, and public contact info.\n4. Filters strictly for hot prospects (`scores.ai_voice_fit_score >= 65`).\n5. Emails a ready-to-pitch HTML prospect digest with verified website gaps & outreach openers via **Resend**.",
+        "height": 230,
+        "width": 500,
+        "color": 4
+      },
+      "id": "b2c3d4e5-0008-4000-8000-000000000008",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Quick Setup (2 Minutes)\n\nSet these 4 n8n environment variables before running:\n- `APIFY_API_TOKEN` — Apify Console -> Settings -> API & Integrations\n- `RESEND_API_KEY` — Resend Dashboard -> API Keys\n- `DIGEST_FROM_EMAIL` — Verified Resend sender (e.g. `Agency Radar <leads@yourdomain.com>`)\n- `DIGEST_TO_EMAIL` — Your sales / agency inbox\n\nPaste your Google Maps / Apollo / Clay prospect URLs into **Prospect URLs Config** and set `industry` (`hvac`, `dental`, `plumbing`, `roofing`, `medspa`, `legal`).",
+        "height": 230,
+        "width": 520,
+        "color": 6
+      },
+      "id": "b2c3d4e5-0009-4000-8000-000000000009",
+      "name": "Setup Instructions (2 Minutes)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prospect URLs Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prospect URLs Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospect URLs Config": {
+      "main": [
+        [
+          {
+            "node": "Run SMB Lead Audit Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SMB Lead Audit Actor": {
+      "main": [
+        [
+          {
+            "node": "Filter Hot AI Voice Prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Hot AI Voice Prospects": {
+      "main": [
+        [
+          {
+            "node": "Format Hot Agency Prospects Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Hot Agency Prospects Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Hot Prospects Digest (Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "pinData": {}
+}

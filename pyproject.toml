@@ -1,0 +1,11 @@
+[project]
+name = "smb-lead-audit-mcp"
+version = "0.1.0"
+description = "Deterministic Local SMB Website, Online Booking, Chat Widget & AI-Readiness Lead Audit MCP Server & Apify Actor for AI Automation Agencies"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
