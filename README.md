@@ -1,8 +1,13 @@
 # SMB Lead & Website Gap Audit MCP Server & Apify Actor (`smb-lead-audit-mcp`)
 
+[![smb-lead-audit-mcp MCP server](https://glama.ai/mcp/servers/rajsrinivasan-ai/smb-lead-audit-mcp/badges/score.svg)](https://glama.ai/mcp/servers/rajsrinivasan-ai/smb-lead-audit-mcp)
+
 **Turn raw Google Maps, Apollo, and Clay local business lists into evidence-backed AI Voice Receptionist, Web Chat, and Booking Automation prospects in seconds.**
 
 > **Built for AI Voice & Automation Agencies (HVAC, Dental, Plumbing, Roofing, Medspa, Legal & Home Services). Zero hallucinated audits — every gap, contact, tech signal, and 0–100 score comes deterministically from live inspected HTML.**
+
+### Try Online on Glama
+Browse all 4 tools, inspect the server's quality score, or test it directly in your browser using [MCP Inspector](https://glama.ai/mcp/inspector) via the [Glama MCP server listing](https://glama.ai/mcp/servers/rajsrinivasan-ai/smb-lead-audit-mcp).
 
 ---
 
